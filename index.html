@@ -64,7 +64,7 @@ const subjects = {
 const blankWeeks=()=>Array.from({length:15},()=>({title:"강의 주제 입력 예정",url:""}));
 // ===== 학기별 데이터 수정 영역 =====
 const semesters={
- "2027-1":{label:"2027학년도 1학기",courses:{leadership:blankWeeks(),esg:blankWeeks()},notices:[{title:"교양교육 강의실 이용 안내",date:"",content:"학기와 교과목을 선택하여 주차별 강의자료를 확인할 수 있습니다. 공식 공지, 과제 제출 및 성적 확인은 학교 LMS를 이용하세요. 현재 강의자료는 등록 준비 중입니다."}],assignment:""},
+ "2027-1":{label:"2027학년도 1학기",courses:{leadership:blankWeeks(),esg:blankWeeks()},notices:[{title:"교양교육 강의실 이용 안내",date:"",content:"학기와 교과목을 선택하여 주차별 강의자료를 확인할 수 있습니다. 공식 공지, 과제 제출 및 성적 확인은 학교 LMS를 이용하세요. 리더십 5주차 강의자료를 열람할 수 있습니다. 나머지 자료는 등록 준비 중입니다."}],assignment:""},
  "2027-2":{label:"2027학년도 2학기",courses:{},notices:[],assignment:""},
  "2028-1":{label:"2028학년도 1학기",courses:{},notices:[],assignment:""}
 };
@@ -78,6 +78,8 @@ const icons={book:'<path d="M3 5Q8 3 12 7Q16 3 21 5V19Q16 17 12 21Q8 17 3 19ZM12
 const $=id=>document.getElementById(id);
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function button(url,label="자료 보기"){return url?'<a class="pill" href="'+esc(url)+'">'+label+'</a>':'<button class="pill" type="button" disabled>자료 연결 예정</button>'}
+// 2027학년도 1학기 리더십 5주차 강의자료 연결
+semesters["2027-1"].courses.leadership[4] = {title:"리더십 5주차 강의",url:"https://jh2duran-cell.github.io/leadership5_02/"};
 let activeSemester="2027-1",activeCourse="leadership";
 $("semester").innerHTML=Object.entries(semesters).map(([key,item])=>'<option value="'+key+'">'+esc(item.label)+'</option>').join("");
 $("semester").value=activeSemester;
@@ -88,7 +90,7 @@ function render(){
  $("notices").innerHTML=data.notices.length?data.notices.map(n=>'<details class="notice"><summary><span>'+esc(n.title)+'</span>'+(n.date?'<time>'+esc(n.date)+'</time>':'')+'</summary><p>'+esc(n.content)+'</p></details>').join(""):'<p class="empty">등록된 공지사항이 없습니다.</p>';
  $("courseCards").innerHTML=keys.length?keys.map(k=>{const c=subjects[k];return '<article class="card course-card"><div class="course-art">'+(arts[k]||'')+'</div><div class="course-body"><h3>'+esc(c.name)+'</h3><p>'+esc(c.description)+'</p><span class="muted">'+esc(c.activity)+'</span><button class="pill primary" data-course="'+esc(k)+'">강의자료 보기</button></div></article>'}).join(""):'<p class="empty">해당 학기의 교과목은 아직 등록되지 않았습니다.</p>';
  $("courseTabs").innerHTML=keys.map(k=>'<button class="pill invert '+(k===activeCourse?'active':'')+'" aria-pressed="'+(k===activeCourse)+'" data-tab="'+esc(k)+'">'+esc(subjects[k].short)+'</button>').join("");
- $("weeks").innerHTML=activeCourse?data.courses[activeCourse].map((w,i)=>'<article class="card week"><span class="week-label">'+String(i+1).padStart(2,"0")+'주차</span><h3>'+esc(w.title)+'</h3>'+button(w.url)+'</article>').join(""):'<p class="empty">등록된 주차별 강의자료가 없습니다.</p>';
+ $("weeks").innerHTML=activeCourse?data.courses[activeCourse].map((w,i)=>'<article class="card week"><span class="week-label">'+String(i+1).padStart(2,"0")+'주차</span><h3>'+esc(w.title)+'</h3>'+(w.url?'<a class="pill primary" href="'+esc(w.url)+'">강의자료 보기</a>':button(w.url))+'</article>').join(""):'<p class="empty">등록된 주차별 강의자료가 없습니다.</p>';
  $("resourceCards").innerHTML=resources.map((r,i)=>'<article class="card resource"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'+icons[r.icon]+'</svg><h3>'+esc(r.name)+'</h3><p>'+esc(r.description)+'</p>'+button(i===1?data.assignment:r.url)+'</article>').join("");
 }
 $("semester").addEventListener("change",e=>{activeSemester=e.target.value;render()});
